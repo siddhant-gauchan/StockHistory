@@ -14,8 +14,11 @@ namespace StockHistory.Helper
         }
         private SqliteConnection GetConnection()
         {
-            var databasePath = "Data Source ="+ _connectionString;
-            // "Data Source=" + Path.Combine(AppContext.BaseDirectory, "DB", "stock.db");//"Data Source ="+ Path.GetFullPath( Path.Combine(AppContext.BaseDirectory, @"..\..\..\" + _connectionString)) ;
+            var projectRoot = Path.Combine(AppContext.BaseDirectory, "..", "..", "..");
+            var dbPath = Path.Combine(projectRoot, "DB", _connectionString);
+            dbPath = Path.GetFullPath(dbPath);
+
+            var databasePath = $"Data Source={dbPath}";
             var connection = new SqliteConnection(databasePath);
             connection.Open();
             return connection;
