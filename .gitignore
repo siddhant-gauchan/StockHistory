@@ -1,0 +1,52 @@
+## Visual Studio Build Outputs
+## --------------------------
+[Dd]ebug/
+[Dd]ebugPublic/
+[Rr]elease/
+[Xx]64/
+[Xx]86/
+[Aa]rm/
+[Aa]rm64/
+bbin/
+bin/
+obj/
+
+## .NET Core / .NET Standard Outputs
+## --------------------------
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+## IDE and Project Settings
+## --------------------------
+.vs/
+.vscode/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+## User-Specific Files
+## --------------------------
+*.userprefs
+*.cscfg
+*.csdef
+
+## Package Management
+## --------------------------
+packages/
+!.github/workflows/
+node_modules/
+
+## OS-Generated Files
+## --------------------------
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
+
+## User Secrets & Local Configs
+## --------------------------
+secrets.json
+*.local.settings.json
+appsettings.Development.json

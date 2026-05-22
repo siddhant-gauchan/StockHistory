@@ -1,0 +1,348 @@
+﻿@page
+@model IndexModel
+<link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet" />
+
+<style>
+    .table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 20px;
+    }
+
+        .table th, .table td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+
+        .table th {
+            background-color: #f2f2f2;
+            color: #333;
+        }
+
+        .table tr:hover {
+            background-color: #f1f1f1;
+        }
+
+        .table ul {
+            padding-left: 20px; /* Indent for the list */
+            margin: 0;
+        }
+</style>
+
+
+<div class="text-center">
+    <h1 class="display-4">Welcome</h1>
+    <form method="get">
+        <div class="form-group">
+            <label for="symbol">Enter Stock Symbol:</label>
+            <input type="text" id="symbol" name="symbol" value="@Model.StockHistory?.symbol" class="form-control" required />
+            <label for="volume">Volume:</label>
+            <select id="volume" name="volume" class="form-control" required>
+                <option value="">Select Volume</option>
+                @foreach (var data in Model.StockHistory.Volume)
+                {
+                    if (data.Key == Model.StockHistory.VolumeSelected)
+                    {
+                        <option value="@data.Key" selected="selected">@data.Value</option>
+                    }
+                    else{
+                        <option value="@data.Key">@data.Value</option>
+                    }
+                }
+            </select>
+
+            <label for="gapup">GapUp %:</label>
+            <select id="gapup" name="gapup" class="form-control" required>
+                <option value="">GapUp %</option>
+                @foreach (var data in Model.StockHistory.GapUp)
+                {
+                    if (data.Key == Model.StockHistory.GapUpSelected)
+                    {
+                        <option value="@data.Key" selected="selected">@data.Value</option>
+                    }
+                    else{
+                        <option value="@data.Key">@data.Value</option>
+                    }
+                    @* <option value="@data.Key" @(data.Key == @Model. ? " selected" : "")>@data.Value</option>*@
+                }
+            </select>
+
+        </div>
+        <button type="submit" class="btn btn-primary">Submit</button>
+    </form>
+
+    @if (Model.StockHistory != null)
+    {
+
+        <h2>Stock Metadata</h2>
+
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Property</th>
+                    <th>Value</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Symbol</td>
+
+                    <td>
+                        @if (@Model.StockHistory.symbol is not null)
+                        {
+                            @Model.StockHistory.symbol.ToUpper()
+                        }
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <div class="form-group">
+            <label for="symbol">Select </label>
+            <select id="strat" name="strat" class="form-control" required>
+                <option value="">Select strat</option>
+                @foreach (var data in Model.StockHistory.Data)
+                {
+                    <option value="@data.Key">@data.Value</option>
+                }
+            </select>
+        </div>
+        @if (Model.StockHistory?.historical?.Count > 1)
+        {
+            var records = Model.StockHistory.historical.OrderByDescending(x => x.Volume).ToList();
+            var openHighReturns = Model.StockHistory.OpenHighReturns;
+            var openCloseReturns = Model.StockHistory.OpenCloseRturns;
+            <div id="statistics" style="display: none; margin-top: 20px;">
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title">Statistics for <strong id="stats"></strong> </h5>
+                        <div class="row">
+                            <div class="col-md-12">
+                                <p class="card-text">Closed Above Open: <strong id="closedGreen"></strong></p>
+                                <p class="card-text">Closed Above Low: <strong id="closeAboveLow"></strong></p>
+                            </div>
+
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p class="card-text">Mean OpenHighDiff: <strong id="meanHigh"></strong></p>
+                                <p class="card-text">Median OpenHighDiff: <strong id="medianHigh"></strong></p>
+                                <p class="card-text">Mode OpenHighDiff: <strong id="modeHigh"></strong></p>
+                                <p class="card-text">Range of OpenHighDiff: <strong id="rangeHigh"></strong></p>
+                            </div>
+                            <div class="col-md-6">
+                                <p class="card-text">Mean OpenLowDiff: <strong id="meanLow"></strong></p>
+                                <p class="card-text">Median OpenLowDiff: <strong id="medianLow"></strong></p>
+                                <p class="card-text">Mode OpenLowDiff: <strong id="modeLow"></strong></p>
+                                <p class="card-text">Range of OpenLowDiff: <strong id="rangeLow"></strong></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <table id="stockTable" class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Open</th>
+                        <th>High</th>
+                        <th>Low</th>
+                        <th>Close</th>
+                        <th>Volume</th>
+                        <th>Change</th>
+                        <th>Change Percent</th>
+                        <th>GapUp Percent</th>
+                        <th>Gain/Loss Percent</th>
+                        <th>Vwap</th>
+                        <th>OpenHigh Diff</th>
+                        <th>CloseHigh Diff</th>
+                        <th>OpenLow Diff</th>
+                        <th>ClosedAboveLow</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var record in records)
+                    {
+                        //var test = @record.StrongClose == true ? "Yes" : "No";
+                        <tr>
+                            <td>@record.DateTime</td>
+                            <td>@record.Open.ToString("N2")</td>
+                            <td>@record.High.ToString("N2")</td>
+                            <td>@record.Low.ToString("N2")</td>
+                            <td>@record.Close.ToString("N2")</td>
+                            <td>@record.Volume.ToString("N0")</td>
+                            <td>@record.change</td>
+                            <td>@record.changePercent</td>
+                            <td>@record.GapUpPercentage</td>
+                            <td>@record.GainLossPercentage</td>
+                            <td>@record.vwap</td>
+                            <td>@record.OpenHighDiff</td>
+                            <td>@record.CloseHighDiff</td>
+                            <td>@record.OpenLowDiff</td>
+                            <td>@record.closedAboveLow</td>
+                            @*<td>@test</td>*@
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            <div class="table-container">
+                <h2>Open High Returns</h2>
+                <div class="row">
+                    <div class="col-md-6">
+                        <p class="card-text">Mean: <strong id="meanHigh">@Model.StockHistory.OpenHighStats.Mean</strong> | Median: <strong id="medianHigh">@Model.StockHistory.OpenHighStats.Median</strong> | Mode: <strong id="modeHigh">@Model.StockHistory.OpenHighStats.Mode</strong> | Range: <strong id="rangeHigh">@Model.StockHistory.OpenHighStats.Range</strong> |Std Deviation: <strong id="stdDev">@Model.StockHistory.OpenHighStats.StdDeviation</strong> </p>
+                        
+                    </div>
+                </div>               
+                <table id="high-open-daily-returns">
+                    <thead>
+                        <tr>
+                            <th>Return Interval</th>
+                            <th>Frequency</th>
+                            <th>Probability (%)</th>
+                            <th>Max volume</th>
+                            <th>Date</th>
+                            <th>Cumulative Probability (%)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var record in openHighReturns)
+                        {
+                            <tr>
+                                <td>@record.interval</td>
+                                <td> @if (record.cumulativeProbability>= (decimal)0.90 && record.frequency >=1) {
+                                        <span style="color: red;"><b>@record.frequency</b></span>
+                                    }
+                                    else{
+                                        @record.frequency
+                                    }
+                                    </td>
+                                <td>@record.probablity.ToString("P2")</td>
+                                <td> @record.volume?.ToString("N0")</td>
+                                <td>@record.date</td>
+                                <td>@record.cumulativeProbability.ToString("P2")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="table-container2">
+                <h2>Open Close Returns</h2>
+                <div class="row">
+                    <div class="col-md-6">
+                        <p class="card-text">Mean: <strong id="meanHigh">@Model.StockHistory.OpenCloseStats.Mean</strong> | Median: <strong id="medianHigh">@Model.StockHistory.OpenCloseStats.Median</strong> | Mode: <strong id="modeHigh">@Model.StockHistory.OpenCloseStats.Mode</strong> | Range: <strong id="rangeHigh">@Model.StockHistory.OpenCloseStats.Range</strong> |Std Deviation: <strong id="stdDev">@Model.StockHistory.OpenCloseStats.StdDeviation</strong> </p>
+                       
+                    </div>
+                </div>
+                <table id="open-close-daily-returns">
+                    <thead>
+                        <tr>
+                            <th>Return Interval</th>
+                            <th>Frequency</th>
+                            <th>Probability (%)</th>
+                            <th>Max volume</th>
+                            <th>Cumulative Probability (%)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var record in openCloseReturns)
+                        {
+                            <tr>
+                                <td>@record.interval</td>
+                                <td>@record.frequency</td>
+                                <td>@record.probablity.ToString("P2")</td>
+                                <td> @record.volume?.ToString("N0")</td>
+                                <td>@record.cumulativeProbability.ToString("P2")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+        }
+    }
+</div>
+
+@*<!-- Include jQuery -->
+<script src="https://code.jquery.com/jquery-3.7.1.js"></script>
+
+<!-- Include DataTables CSS -->
+<link rel="stylesheet" href="https://cdn.datatables.net/2.1.2/css/dataTables.dataTables.css" />
+
+<!-- Include DataTables JS -->
+<script src="https://cdn.datatables.net/2.1.2/js/dataTables.js"></script>*@
+<script>
+
+    function getUrlParameter(name) {
+        name = name.replace(/[\[]/, '\\[').replace(/[\]]/, '\\]');
+        var regex = new RegExp('[\\?&]' + name + '=([^&#]*)');
+        var results = regex.exec(location.search);
+        return results === null ? '' : decodeURIComponent(results[1].replace(/\+/g, ' '));
+    }
+
+    $(document).ready(function () {
+        $('#stockTable').DataTable({
+            paging: true
+        });
+
+        $('#high-open-daily-returns').DataTable({
+            paging: true
+        });
+
+        $('#open-close-daily-returns').DataTable({
+            paging: true
+        });
+
+
+    });
+
+
+    $(document).ready(function () {
+        $('#strat').on('change', function () {
+            const symbolParam = getUrlParameter('symbol');
+            const strat = $('#strat').val();
+
+            if (!strat) {
+                alert('Please select a stats');
+                return;
+            }
+            $.ajax({
+                url: `/Index?handler=StockStat&id=${strat}&symbol=${symbolParam}`,
+                method: 'GET',
+                success: function (data) {
+                    $('#meanLow').text(data.meanLow.toFixed(2));
+                    $('#medianLow').text(data.medianLow.toFixed(2));
+                    $('#modeLow').text(data.modeLow.toFixed(2));
+                    $('#rangeLow').text(data.rangeLow.toFixed(2));
+
+                    $('#meanHigh').text(data.meanHigh.toFixed(2));
+                    $('#medianHigh').text(data.medianHigh.toFixed(2));
+                    $('#modeHigh').text(data.modeHigh.toFixed(2));
+                    $('#rangeHigh').text(data.rangeHigh.toFixed(2));
+
+                    $('#closedGreen').text(data.strongCloseCount);
+                    $('#closeAboveLow').text(data.closedAboveLowCount);
+
+                    $('#stats').text($('#strat').find('option:selected').text());
+
+                    $('#statistics').show();
+                    //$('#stockTable').show();
+                    //$('#stockTable').DataTable({
+                    //    pagingType: 'full_numbers',
+                    //    paging: true,
+                    //    lengthMenu: [10, 25, 50, 75, 100],
+                    //    destroy: true // Destroy existing table if it exists
+                    //});
+                },
+                error: function () {
+                    alert('Failed to fetch stock data');
+                }
+            });
+        });
+    });
+</script>
+
+
+

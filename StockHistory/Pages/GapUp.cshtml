@@ -1,0 +1,90 @@
+﻿@page
+@model StockHistory.Pages.GapUpModel
+@{
+}
+<link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet" />
+<!-- Add DataTables CSS -->
+<link href="https://cdn.datatables.net/1.10.22/css/dataTables.bootstrap4.min.css" rel="stylesheet" />
+
+<style>
+    .table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 20px;
+    }
+
+        .table th, .table td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+
+        .table th {
+            background-color: #f2f2f2;
+            color: #333;
+        }
+
+        .table tr:hover {
+            background-color: #f1f1f1;
+        }
+
+        .table ul {
+            padding-left: 20px; /* Indent for the list */
+            margin: 0;
+        }
+</style>
+@if (Model.GapUpHistory != null)
+{
+    <h2> Gap up 50% </h2>
+    <table id="gapUp" class="table table-striped">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Symbol</th>
+                <th>Open</th>
+                <th>High</th>
+                <th>Low</th>
+                <th>Close</th>
+                <th>Volume</th>
+                <th>Premarket Price</th>
+                <th>AfterHour Price</th>
+                <th>Percentage Change</th>
+
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var gapup in Model.GapUpHistory)
+            {
+                <tr>
+                    <td>@gapup.Date.ToString("yyyy-MM-dd")</td>
+                    <td>@gapup.Symbol</td>
+                    <td>@gapup.Open.ToString("F2")</td>
+                    <td>@gapup.High.ToString("F2")</td>
+                    <td>@gapup.Low.ToString("F2")</td>
+                    <td>@gapup.Close.ToString("F2")</td>
+                    <td>@gapup.Volume.ToString("N0")</td>
+                    <td>@gapup.PmPrice.ToString("F2")</td>
+                    <td>@gapup.AhPrice.ToString("F2")</td>
+                    <td> @string.Format("{0}%",@gapup.percentageChange) </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+
+}
+
+<script>
+    $(document).ready(function () {
+        // Initialize DataTable
+        $('#gapUp').DataTable({
+            paging: true,
+            pageLength: 10, // Number of rows per page
+            searching: true, // Enable search
+            ordering: true, // Enable sorting
+            info: true, // Show table information
+            responsive: true // Enable responsive design
+
+        });
+    });
+</script>
